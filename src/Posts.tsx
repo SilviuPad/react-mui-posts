@@ -1,9 +1,14 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Container, Typography, Card, CardContent, CircularProgress, Box, TextField, InputAdornment, Button, Pagination, IconButton, Chip } from '@mui/material';
+import { Container, Typography, Card, CardContent, CircularProgress, Box, TextField, InputAdornment, Button, Pagination, IconButton, Chip, Collapse } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { useDebounce } from './useDebounce';
+import { PostCard } from './components/PostCard';
 
 interface Post {
   userId: number;
@@ -23,6 +28,10 @@ function Posts() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [favoritePosts, setFavoritePosts] = useState<Set<number>>(new Set());
   const [searchHistory, setSearchHistory] = useState<Set<string>>(new Set());
+  const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [newPostTitle, setNewPostTitle] = useState<string>('');
+  const [newPostBody, setNewPostBody] = useState<string>('');
+  const [nextId, setNextId] = useState<number>(101); // Start after existing posts
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const postsPerPage = 10;
@@ -73,6 +82,39 @@ function Posts() {
     setSearchTerm({ value: term });
   };
 
+  const handleAddPost = () => {
+    if (newPostTitle.trim() && newPostBody.trim()) {
+      const newPost: Post = {
+        id: nextId,
+        userId: 1, // Default user ID
+        title: newPostTitle.trim(),
+        body: newPostBody.trim()
+      };
+      setPosts(prev => [newPost, ...prev]); // Add to beginning
+      setNextId(prev => prev + 1);
+      setNewPostTitle('');
+      setNewPostBody('');
+      setShowAddForm(false);
+      setCurrentPage(1); // Go to first page to see new post
+    }
+  };
+
+  const handleRemovePost = (postId: number) => {
+    setPosts(prev => prev.filter(post => post.id !== postId));
+    // Remove from favorites if it was favorited
+    setFavoritePosts(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(postId);
+      return newSet;
+    });
+  };
+
+  const handleCancelAdd = () => {
+    setNewPostTitle('');
+    setNewPostBody('');
+    setShowAddForm(false);
+  };
+
   const filteredPosts = useMemo(() => {
     if (!debouncedSearchTerm.value) return posts;
 
@@ -108,15 +150,73 @@ function Posts() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography
-        variant="h3"
-        component="h1"
-        gutterBottom
-        align="center"
-        id="posts-title"
-      >
-        Posts
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography
+          variant="h3"
+          component="h1"
+          gutterBottom
+          align="center"
+          id="posts-title"
+          sx={{ flex: 1, mb: 0 }}
+        >
+          Posts
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={showAddForm ? <ExpandLessIcon /> : <AddIcon />}
+          onClick={() => setShowAddForm(!showAddForm)}
+          aria-label={showAddForm ? "Hide add post form" : "Show add post form"}
+        >
+          {showAddForm ? 'Cancel' : 'Add Post'}
+        </Button>
+      </Box>
+
+      <Collapse in={showAddForm}>
+        <Card sx={{ mb: 3, p: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Add New Post
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Post Title"
+              variant="outlined"
+              value={newPostTitle}
+              onChange={(e) => setNewPostTitle(e.target.value)}
+              placeholder="Enter post title..."
+              aria-label="New post title"
+            />
+            <TextField
+              fullWidth
+              label="Post Content"
+              variant="outlined"
+              multiline
+              rows={4}
+              value={newPostBody}
+              onChange={(e) => setNewPostBody(e.target.value)}
+              placeholder="Enter post content..."
+              aria-label="New post content"
+            />
+            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+              <Button
+                variant="outlined"
+                onClick={handleCancelAdd}
+                aria-label="Cancel adding new post"
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="contained"
+                onClick={handleAddPost}
+                disabled={!newPostTitle.trim() || !newPostBody.trim()}
+                aria-label="Save new post"
+              >
+                Add Post
+              </Button>
+            </Box>
+          </Box>
+        </Card>
+      </Collapse>
 
       <Box sx={{
         mb: 3,
@@ -200,41 +300,13 @@ function Posts() {
         aria-describedby="search-results-info"
       >
         {paginatedPosts.map((post) => (
-          <Card key={post.id} elevation={2} role="article">
-            <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                <Typography
-                  variant="h5"
-                  component="h2"
-                  gutterBottom
-                  sx={{ flex: 1, mr: 2 }}
-                  id={`post-title-${post.id}`}
-                >
-                  {post.title}
-                </Typography>
-                <IconButton
-                  onClick={() => toggleFavorite(post.id)}
-                  color={favoritePosts.has(post.id) ? "error" : "default"}
-                  size="small"
-                  aria-label={
-                    favoritePosts.has(post.id)
-                      ? `Remove post "${post.title}" from favorites`
-                      : `Add post "${post.title}" to favorites`
-                  }
-                  aria-describedby={`post-title-${post.id}`}
-                >
-                  {favoritePosts.has(post.id) ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-                </IconButton>
-              </Box>
-              <Typography
-                variant="body1"
-                color="text.secondary"
-                aria-describedby={`post-title-${post.id}`}
-              >
-                {post.body}
-              </Typography>
-            </CardContent>
-          </Card>
+          <PostCard
+            key={post.id}
+            post={post}
+            isFavorite={favoritePosts.has(post.id)}
+            onToggleFavorite={toggleFavorite}
+            onRemovePost={handleRemovePost}
+          />
         ))}
       </Box>
 
