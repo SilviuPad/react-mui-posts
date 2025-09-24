@@ -4,64 +4,34 @@ import SearchIcon from '@mui/icons-material/Search';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { useDebounce } from './useDebounce';
-
-interface Post {
-  userId: number;
-  id: number;
-  title: string;
-  body: string;
-}
-
-interface SearchTerm {
-  value: string;
-}
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { fetchPosts, toggleFavorite as toggleFavoriteAction, addToSearchHistory as addToSearchHistoryAction } from './store/postsSlice';
+import type { SearchTerm } from './types';
 
 function Posts() {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const dispatch = useAppDispatch();
+  const { posts, loading, error, favoritePosts, searchHistory } = useAppSelector((state) => state.posts);
   const [searchTerm, setSearchTerm] = useState<SearchTerm>({ value: '' });
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [favoritePosts, setFavoritePosts] = useState<Set<number>>(new Set());
-  const [searchHistory, setSearchHistory] = useState<Set<string>>(new Set());
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const postsPerPage = 10;
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const response = await fetch('https://jsonplaceholder.typicode.com/posts');
-        const data: Post[] = await response.json();
-        setPosts(data);
-      } catch (error) {
-        console.error('Error fetching posts:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPosts();
-  }, []);
+    dispatch(fetchPosts());
+  }, [dispatch]);
 
   // const focusSearchInput = () => {
   //   searchInputRef.current?.focus();
   // };
 
   const toggleFavorite = (postId: number) => {
-    setFavoritePosts(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(postId)) {
-        newSet.delete(postId);
-      } else {
-        newSet.add(postId);
-      }
-      return newSet;
-    });
+    dispatch(toggleFavoriteAction(postId));
   };
 
   const addToSearchHistory = (term: string) => {
     if (term.trim()) {
-      setSearchHistory(prev => new Set(prev).add(term.trim().toLowerCase()));
+      dispatch(addToSearchHistoryAction(term));
     }
   };
 
@@ -106,6 +76,18 @@ function Posts() {
     );
   }
 
+  if (error) {
+    return (
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+          <Typography variant="h6" color="error" align="center">
+            Error: {error}
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography
@@ -131,7 +113,7 @@ function Posts() {
           placeholder="Search posts by title or content..."
           value={searchTerm.value}
           onChange={(e) => setSearchTerm({ value: e.target.value })}
-          onKeyPress={(e) => e.key === 'Enter' && handleSearchSubmit()}
+          onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit()}
           inputRef={searchInputRef}
           aria-label="Search posts by title or content"
           aria-describedby="search-results-info"
@@ -175,7 +157,7 @@ function Posts() {
                 size="small"
                 aria-label={`Search for ${term}`}
                 tabIndex={0}
-                onKeyPress={(e) => e.key === 'Enter' && selectHistoryTerm(term)}
+                onKeyDown={(e) => e.key === 'Enter' && selectHistoryTerm(term)}
               />
             ))}
           </Box>
