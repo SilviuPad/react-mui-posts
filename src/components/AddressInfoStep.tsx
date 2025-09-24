@@ -10,7 +10,7 @@ interface AddressInfoStepProps {
 export function AddressInfoStep({ control, errors }: AddressInfoStepProps) {
   return (
     <Grid container spacing={3}>
-      <Grid xs={12}>
+      <Grid size={12}>
         <Controller
           name="street"
           control={control}
@@ -26,7 +26,7 @@ export function AddressInfoStep({ control, errors }: AddressInfoStepProps) {
           )}
         />
       </Grid>
-      <Grid xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           name="city"
           control={control}
@@ -42,7 +42,7 @@ export function AddressInfoStep({ control, errors }: AddressInfoStepProps) {
           )}
         />
       </Grid>
-      <Grid xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           name="state"
           control={control}
@@ -58,7 +58,7 @@ export function AddressInfoStep({ control, errors }: AddressInfoStepProps) {
           )}
         />
       </Grid>
-      <Grid xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           name="zipCode"
           control={control}
@@ -74,7 +74,7 @@ export function AddressInfoStep({ control, errors }: AddressInfoStepProps) {
           )}
         />
       </Grid>
-      <Grid xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           name="country"
           control={control}

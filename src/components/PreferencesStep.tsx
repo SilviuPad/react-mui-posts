@@ -37,7 +37,7 @@ export function PreferencesStep({ control, errors }: PreferencesStepProps) {
   return (
     <Grid container spacing={4}>
       {/* Communication Preferences */}
-      <Grid xs={12}>
+      <Grid size={12}>
         <Typography variant="h6" gutterBottom>
           Communication Preferences
         </Typography>
@@ -94,7 +94,7 @@ export function PreferencesStep({ control, errors }: PreferencesStepProps) {
       </Grid>
 
       {/* Preferred Contact Method */}
-      <Grid xs={12}>
+      <Grid size={12}>
         <Controller
           name="preferredContact"
           control={control}
@@ -127,7 +127,7 @@ export function PreferencesStep({ control, errors }: PreferencesStepProps) {
       </Grid>
 
       {/* Interests */}
-      <Grid xs={12}>
+      <Grid size={12}>
         <Controller
           name="interests"
           control={control}

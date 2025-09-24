@@ -57,7 +57,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
           Credit Card Information
         </Typography>
         <Grid container spacing={3}>
-          <Grid xs={12}>
+          <Grid size={12}>
             <Controller
               name="cardNumber"
               control={control}
@@ -85,7 +85,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
               )}
             />
           </Grid>
-          <Grid xs={12}>
+          <Grid size={12}>
             <Controller
               name="cardholderName"
               control={control}
@@ -101,7 +101,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
               )}
             />
           </Grid>
-          <Grid xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name="expiryDate"
               control={control}
@@ -120,7 +120,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
               )}
             />
           </Grid>
-          <Grid xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name="cvv"
               control={control}
@@ -177,7 +177,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
 
         {!sameAsShipping && (
           <Grid container spacing={3}>
-            <Grid xs={12}>
+            <Grid size={12}>
               <Controller
                 name="billingAddress.street"
                 control={control}
@@ -192,7 +192,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
                 )}
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name="billingAddress.city"
                 control={control}
@@ -207,7 +207,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
                 )}
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name="billingAddress.state"
                 control={control}
@@ -222,7 +222,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
                 )}
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name="billingAddress.zipCode"
                 control={control}
@@ -237,7 +237,7 @@ export function CreditCardStep({ control, errors }: CreditCardStepProps) {
                 )}
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name="billingAddress.country"
                 control={control}

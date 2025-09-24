@@ -19,7 +19,15 @@ import { PersonalInfoStep } from './PersonalInfoStep';
 import { AddressInfoStep } from './AddressInfoStep';
 import { CreditCardStep } from './CreditCardStep';
 import { PreferencesStep } from './PreferencesStep';
-import { formSteps, completeFormSchema, type CompleteFormData } from '../types/form';
+import {
+  formSteps,
+  completeFormSchema,
+  personalInfoSchema,
+  addressInfoSchema,
+  preferencesSchema,
+  creditCardSchema,
+  type CompleteFormData
+} from '../types/form';
 
 export function MultiStepForm() {
   const [activeStep, setActiveStep] = useState(0);
@@ -31,7 +39,8 @@ export function MultiStepForm() {
     handleSubmit,
     trigger,
     getValues,
-    formState: { errors },
+    watch,
+    formState: { errors, isValid },
   } = useForm<CompleteFormData>({
     resolver: zodResolver(completeFormSchema),
     mode: 'onChange',
@@ -65,29 +74,62 @@ export function MultiStepForm() {
     },
   });
 
-  const handleNext = async () => {
-    let fieldsToValidate: (keyof CompleteFormData)[] = [];
-
-    switch (activeStep) {
-      case 0:
-        fieldsToValidate = ['firstName', 'lastName', 'email', 'phone'];
-        break;
-      case 1:
-        fieldsToValidate = ['street', 'city', 'state', 'zipCode', 'country'];
-        break;
-      case 2:
-        fieldsToValidate = ['cardNumber', 'expiryDate', 'cvv', 'cardholderName'];
+  const getFieldsForStep = (step: number): (keyof CompleteFormData)[] => {
+    switch (step) {
+      case 0: // Personal Information
+        return ['firstName', 'lastName', 'email', 'phone'];
+      case 1: // Address Details
+        return ['street', 'city', 'state', 'zipCode', 'country'];
+      case 2: // Payment Information
+        const fields: (keyof CompleteFormData)[] = ['cardNumber', 'expiryDate', 'cvv', 'cardholderName'];
         // Only validate billing address if not same as shipping
         const formData = getValues();
         if (!formData.sameAsShipping) {
-          fieldsToValidate.push('billingAddress');
+          fields.push('billingAddress');
         }
-        break;
-      case 3:
-        fieldsToValidate = ['preferredContact', 'interests'];
-        break;
+        return fields;
+      case 3: // Preferences
+        return ['preferredContact', 'interests'];
+      default:
+        return [];
     }
+  };
 
+  // Watch all form values to trigger re-render when they change
+  const allValues = watch();
+
+  const isCurrentStepValid = () => {
+    const fieldsToCheck = getFieldsForStep(activeStep);
+
+    // Check if there are any errors for the current step fields
+    const hasErrors = fieldsToCheck.some((field) => errors[field]);
+    if (hasErrors) return false;
+
+    // Check if all required fields have values
+    const hasAllValues = fieldsToCheck.every((field) => {
+      const value = allValues[field];
+      if (field === 'interests') {
+        // Special case for interests array
+        return Array.isArray(value) && value.length > 0;
+      }
+      return value && value.toString().trim() !== '';
+    });
+
+    return hasAllValues;
+  };
+
+  const getStepSchema = (step: number) => {
+    const stepSchemas = [
+      personalInfoSchema,    // step 0: Personal Information
+      addressInfoSchema,     // step 1: Address Details
+      creditCardSchema,      // step 2: Payment Information
+      preferencesSchema,     // step 3: Preferences
+    ];
+    return stepSchemas[step];
+  };
+
+  const handleNext = async () => {
+    const fieldsToValidate = getFieldsForStep(activeStep);
     const isStepValid = await trigger(fieldsToValidate);
 
     if (isStepValid) {
@@ -221,7 +263,7 @@ export function MultiStepForm() {
             <Button
               variant="contained"
               onClick={handleNext}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !isCurrentStepValid()}
             >
               {isSubmitting
                 ? 'Submitting...'
